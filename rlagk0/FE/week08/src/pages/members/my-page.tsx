@@ -2,12 +2,12 @@ import { useQueries } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { TmdbMovieDetail } from "@/api/movies/models";
-import { getMovieDetail } from "@/api/movies/get-movie-detail";
 import { ProfileAvatar } from "@/components/members/profile-avatar";
 import MovieGrid from "@/components/movies/movie-grid";
 import Pagination from "@/components/movies/pagination";
 import { useFavoritesQuery } from "@/hooks/use-favorite-queries";
 import { useMeQuery } from "@/hooks/use-me-query";
+import { movieQueries } from "@/queries/movie-queries";
 import { useMemberStore } from "@/stores/member-store";
 
 const BOOKMARKS_PER_PAGE = 10;
@@ -77,17 +77,13 @@ function BookmarkedMovies() {
         currentPage * BOOKMARKS_PER_PAGE,
     );
 
-    const movieQueries = useQueries({
-        queries: pageMovieIds.map((movieId) => ({
-            queryKey: ["movies", "detail", movieId],
-            queryFn: ({ signal }: { signal: AbortSignal }) =>
-                getMovieDetail(movieId, signal),
-        })),
+    const movieDetailQueries = useQueries({
+        queries: pageMovieIds.map((movieId) => movieQueries.detail(movieId)),
     });
 
     const isLoading = favoritesQuery.isPending;
-    const hasError = movieQueries.some((query) => query.isError);
-    const movies = movieQueries
+    const hasError = movieDetailQueries.some((query) => query.isError);
+    const movies = movieDetailQueries
         .map((query) => query.data)
         .filter((movie): movie is TmdbMovieDetail => movie !== undefined);
 

@@ -1,18 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
-import {
-    getMemberRatings,
-    type MemberRating,
-} from "@/api/members/get-member-ratings";
+import type { MemberRating } from "@/api/members/get-member-ratings";
 import {
     useCreateRatingMutation,
     useDeleteRatingMutation,
     useUpdateRatingMutation,
 } from "@/hooks/use-rating-mutations";
+import { movieQueries } from "@/queries/movie-queries";
+import { ratingQueries } from "@/queries/rating-queries";
 import { useAuthStore } from "@/stores/auth-store";
 import { getMemberIdFromToken } from "@/utils/get-member-id-from-token";
-import { getMovieDetail } from "../../api/movies/get-movie-detail";
 import { BookmarkButton } from "../../components/movies/bookmark-button";
 import { cn } from "../../utils/cn";
 import {
@@ -33,8 +31,7 @@ export function MovieDetailPage() {
     const isValidMovieId = Number.isInteger(movieId) && movieId > 0;
 
     const movieDetailQuery = useQuery({
-        queryKey: ["movies", "detail", movieId],
-        queryFn: ({ signal }) => getMovieDetail(movieId, signal),
+        ...movieQueries.detail(movieId),
         enabled: isValidMovieId,
     });
 
@@ -184,8 +181,7 @@ function MyRatingSection({ movieId }: { movieId: number }) {
     const memberId = getMemberIdFromToken(accessToken);
 
     const myRatingQuery = useQuery({
-        queryKey: ["members", memberId, "ratings"],
-        queryFn: () => getMemberRatings(memberId!),
+        ...ratingQueries.byMember(memberId),
         enabled: memberId !== null,
         select: (ratings) =>
             ratings.find((rating) => rating.movieId === movieId) ?? null,
