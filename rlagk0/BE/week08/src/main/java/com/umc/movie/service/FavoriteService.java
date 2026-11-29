@@ -28,10 +28,7 @@ public class FavoriteService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER404_1",
                         "해당 회원을 찾을 수 없습니다."));
 
-        if (favoriteRepository.existsByMember_MemberIdAndMovieId(memberId, request.movieId())) {
-            throw new ApiException(HttpStatus.CONFLICT, "FAVORITE409_1",
-                    "이미 이 영화를 즐겨찾기하셨습니다.");
-        }
+        validateNotFavorited(memberId, request.movieId());
 
         Favorite favorite = Favorite.builder()
                 .member(member)
@@ -61,5 +58,12 @@ public class FavoriteService {
                         "즐겨찾기한 영화를 찾을 수 없습니다."));
 
         favoriteRepository.delete(favorite);
+    }
+
+    public void validateNotFavorited(Long memberId, Long movieId) {
+        if (favoriteRepository.existsByMember_MemberIdAndMovieId(memberId, movieId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "FAVORITE409_1",
+                    "이미 이 영화를 즐겨찾기하셨습니다.");
+        }
     }
 }

@@ -38,10 +38,13 @@ public class Rating extends BaseTimeEntity {
         this.comment = comment;
     }
 
+    /**
+     * comment가 null이면 기존 후기를 유지하고, 공백(빈 문자열 포함)이면 후기를 삭제(null 저장)합니다.
+     */
     public void update(Integer score, String comment) {
         this.score = score;
         if (comment != null) {
-            this.comment = comment;
+            this.comment = comment.isBlank() ? null : comment;
         }
     }
 }

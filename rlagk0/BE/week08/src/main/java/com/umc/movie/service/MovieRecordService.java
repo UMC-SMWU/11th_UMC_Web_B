@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// 검사는 각 도메인 서비스에 위임하고, 저장은 한 트랜잭션에서 처리합니다.
 @Service
 @RequiredArgsConstructor
 public class MovieRecordService {
@@ -23,6 +24,8 @@ public class MovieRecordService {
     private final MemberRepository memberRepository;
     private final RatingRepository ratingRepository;
     private final FavoriteRepository favoriteRepository;
+    private final RatingService ratingService;
+    private final FavoriteService favoriteService;
 
     @Transactional
     public MovieRecordResponse create(Long memberId, CreateMovieRecordRequest request) {
@@ -30,22 +33,17 @@ public class MovieRecordService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER404_1",
                         "해당 회원을 찾을 수 없습니다."));
 
-        if (ratingRepository.existsByMember_MemberIdAndMovieId(memberId, request.movieId())) {
-            throw new ApiException(HttpStatus.CONFLICT, "RATING409_1",
-                    "이미 이 영화에 평점을 남기셨습니다.");
-        }
+        ratingService.validateNotRated(memberId, request.movieId());
 
-        if (request.addToFavorites()
-                && favoriteRepository.existsByMember_MemberIdAndMovieId(memberId, request.movieId())) {
-            throw new ApiException(HttpStatus.CONFLICT, "FAVORITE409_1",
-                    "이미 이 영화를 즐겨찾기하셨습니다.");
+        if (request.addToFavorites()) {
+            favoriteService.validateNotFavorited(memberId, request.movieId());
         }
 
         Rating rating = Rating.builder()
                 .member(member)
                 .movieId(request.movieId())
                 .score(request.score())
-                .comment(request.comment())
+                .comment(request.comment() == null || request.comment().isBlank() ? null : request.comment())
                 .build();
         Rating savedRating = ratingRepository.save(rating);
 
