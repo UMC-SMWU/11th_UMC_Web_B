@@ -1,9 +1,12 @@
 import type { MemberRating } from "../members/get-member-ratings";
 import { authApi } from "../auth-api";
 
+/**
+ * PATCH에서 comment 생략 = 변경 안 함, 빈 문자열 = 후기 삭제
+ */
 export interface UpdateRatingRequest {
     score: number;
-    comment?: string;
+    comment: string;
 }
 
 interface UpdateRatingResponse {

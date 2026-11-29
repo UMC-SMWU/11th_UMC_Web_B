@@ -226,11 +226,18 @@ function RatingForm({ memberId, movieId, myRating, isReady }: RatingFormProps) {
     const handleSave = () => {
         if (!canSave) return;
 
-        const body = { score: rating, comment: comment.trim() || undefined };
+        const trimmedComment = comment.trim();
         if (myRating) {
-            updateRatingMutation.mutate({ ratingId: myRating.ratingId, body });
+            updateRatingMutation.mutate({
+                ratingId: myRating.ratingId,
+                body: { score: rating, comment: trimmedComment },
+            });
         } else {
-            createRatingMutation.mutate({ movieId, ...body });
+            createRatingMutation.mutate({
+                movieId,
+                score: rating,
+                comment: trimmedComment || undefined,
+            });
         }
     };
 
@@ -305,4 +312,4 @@ function RatingForm({ memberId, movieId, myRating, isReady }: RatingFormProps) {
             )}
         </aside>
     );
-}
+}

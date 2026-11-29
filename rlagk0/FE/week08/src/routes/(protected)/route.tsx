@@ -1,4 +1,5 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { ProtectedLayout } from "@/components/layout/protected-layout";
 import { useAuthStore } from "@/stores/auth-store";
 
 export const Route = createFileRoute("/(protected)")({
@@ -7,5 +8,5 @@ export const Route = createFileRoute("/(protected)")({
             throw redirect({ to: "/login" });
         }
     },
-    component: Outlet,
+    component: ProtectedLayout,
 });

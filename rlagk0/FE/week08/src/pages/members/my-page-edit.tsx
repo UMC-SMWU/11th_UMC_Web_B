@@ -1,4 +1,10 @@
-import { useState, type ChangeEvent, type SubmitEvent } from "react";
+import {
+    useEffect,
+    useRef,
+    useState,
+    type ChangeEvent,
+    type SubmitEvent,
+} from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { checkNicknameDuplicate } from "@/api/members/check-nickname-duplicate";
 import {
@@ -45,6 +51,19 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
         isChecking: false,
         isAvailable: false,
     });
+    const previewUrlRef = useRef<string | null>(null);
+
+    useEffect(() => {
+        return () => {
+            const previewUrl = previewUrlRef.current;
+            if (
+                previewUrl &&
+                previewUrl !== useMemberStore.getState().profileImageUrl
+            ) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, []);
 
     const trimmedNickname = nickname.trim();
     const isNicknameValid =
@@ -101,7 +120,16 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
             return;
         }
 
-        setProfileImageUrl(URL.createObjectURL(file));
+        if (
+            profileImageUrl?.startsWith("blob:") &&
+            profileImageUrl !== savedProfileImageUrl
+        ) {
+            URL.revokeObjectURL(profileImageUrl);
+        }
+
+        const nextProfileImageUrl = URL.createObjectURL(file);
+        previewUrlRef.current = nextProfileImageUrl;
+        setProfileImageUrl(nextProfileImageUrl);
     };
 
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {

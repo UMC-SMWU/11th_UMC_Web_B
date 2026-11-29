@@ -85,9 +85,8 @@ function BookmarkedMovies() {
         })),
     });
 
-    const isLoading =
-        favoritesQuery.isPending ||
-        movieQueries.some((query) => query.isPending);
+    const isLoading = favoritesQuery.isPending;
+    const hasError = movieQueries.some((query) => query.isError);
     const movies = movieQueries
         .map((query) => query.data)
         .filter((movie): movie is TmdbMovieDetail => movie !== undefined);
@@ -108,6 +107,15 @@ function BookmarkedMovies() {
                 </p>
             ) : (
                 <>
+                    {hasError && (
+                        <p
+                            className="mb-4 text-sm text-red-600"
+                            role="alert"
+                        >
+                            일부 영화 정보를 불러오지 못했어요.
+                        </p>
+                    )}
+
                     <MovieGrid movies={movies} />
 
                     <Pagination
