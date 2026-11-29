@@ -191,6 +191,12 @@ function MyRatingSection({ movieId }: { movieId: number }) {
             ratings.find((rating) => rating.movieId === movieId) ?? null,
     });
 
+    const mutations = {
+        create: useCreateRatingMutation(memberId),
+        update: useUpdateRatingMutation(memberId),
+        delete: useDeleteRatingMutation(memberId),
+    };
+
     return (
         <RatingForm
             key={myRatingQuery.data?.ratingId ?? "new"}
@@ -198,6 +204,7 @@ function MyRatingSection({ movieId }: { movieId: number }) {
             movieId={movieId}
             myRating={myRatingQuery.data ?? null}
             isReady={myRatingQuery.isSuccess}
+            mutations={mutations}
         />
     );
 }
@@ -207,15 +214,29 @@ interface RatingFormProps {
     movieId: number;
     myRating: MemberRating | null;
     isReady: boolean;
+    mutations: {
+        create: ReturnType<typeof useCreateRatingMutation>;
+        update: ReturnType<typeof useUpdateRatingMutation>;
+        delete: ReturnType<typeof useDeleteRatingMutation>;
+    };
 }
 
-function RatingForm({ memberId, movieId, myRating, isReady }: RatingFormProps) {
+function RatingForm({
+    memberId,
+    movieId,
+    myRating,
+    isReady,
+    mutations,
+}: RatingFormProps) {
     const [rating, setRating] = useState(myRating?.score ?? 0);
     const [comment, setComment] = useState(myRating?.comment ?? "");
 
-    const createRatingMutation = useCreateRatingMutation(memberId);
-    const updateRatingMutation = useUpdateRatingMutation(memberId);
-    const deleteRatingMutation = useDeleteRatingMutation(memberId);
+    const {
+        create: createRatingMutation,
+        update: updateRatingMutation,
+        delete: deleteRatingMutation,
+    } = mutations;
+    const isLoggedOut = memberId === null;
     const isMutating =
         createRatingMutation.isPending ||
         updateRatingMutation.isPending ||
@@ -223,10 +244,32 @@ function RatingForm({ memberId, movieId, myRating, isReady }: RatingFormProps) {
 
     const canSave = isReady && rating > 0 && !isMutating;
 
+    const resetMutations = () => {
+        createRatingMutation.reset();
+        updateRatingMutation.reset();
+        deleteRatingMutation.reset();
+    };
+
+    const resultMessage = createRatingMutation.isSuccess
+        ? "평점을 등록했어요."
+        : updateRatingMutation.isSuccess
+          ? "평점을 수정했어요."
+          : deleteRatingMutation.isSuccess
+            ? "평점을 삭제했어요."
+            : null;
+    const errorMessage = createRatingMutation.isError
+        ? "평점 등록에 실패했어요."
+        : updateRatingMutation.isError
+          ? "평점 수정에 실패했어요."
+          : deleteRatingMutation.isError
+            ? "평점 삭제에 실패했어요."
+            : null;
+
     const handleSave = () => {
         if (!canSave) return;
 
         const trimmedComment = comment.trim();
+        resetMutations();
         if (myRating) {
             updateRatingMutation.mutate({
                 ratingId: myRating.ratingId,
@@ -245,6 +288,7 @@ function RatingForm({ memberId, movieId, myRating, isReady }: RatingFormProps) {
         if (!myRating || isMutating) return;
         if (!confirm("평점을 삭제할까요?")) return;
 
+        resetMutations();
         deleteRatingMutation.mutate(myRating.ratingId);
     };
 
@@ -260,7 +304,7 @@ function RatingForm({ memberId, movieId, myRating, isReady }: RatingFormProps) {
                 {[1, 2, 3, 4, 5].map((score) => (
                     <button
                         className={cn(
-                            "grid h-9 w-9 place-items-center rounded-lg border border-[#dfe3e9] bg-white text-xl",
+                            "grid h-9 w-9 place-items-center rounded-lg border border-[#dfe3e9] bg-white text-xl disabled:cursor-not-allowed disabled:opacity-50",
                             score <= rating
                                 ? "text-[#536ce6]"
                                 : "text-[#727887]",
@@ -269,6 +313,7 @@ function RatingForm({ memberId, movieId, myRating, isReady }: RatingFormProps) {
                         type="button"
                         aria-label={`${score}점`}
                         aria-pressed={score === rating}
+                        disabled={isLoggedOut}
                         onClick={() => setRating(score)}
                     >
                         ★
@@ -277,10 +322,11 @@ function RatingForm({ memberId, movieId, myRating, isReady }: RatingFormProps) {
             </div>
 
             <textarea
-                className="mt-3 h-24 w-full resize-none rounded-lg border border-[#dfe3e9] bg-white p-3 text-sm outline-none focus:border-[#536ce6]"
+                className="mt-3 h-24 w-full resize-none rounded-lg border border-[#dfe3e9] bg-white p-3 text-sm outline-none focus:border-[#536ce6] disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="후기"
                 placeholder="영화를 보고 느낀 점을 남겨보세요."
                 maxLength={500}
+                disabled={isLoggedOut}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
             />
@@ -305,7 +351,18 @@ function RatingForm({ memberId, movieId, myRating, isReady }: RatingFormProps) {
                 </button>
             )}
 
-            {memberId === null && (
+            {errorMessage && (
+                <p role="alert" className="mt-2 text-xs text-red-600">
+                    {errorMessage}
+                </p>
+            )}
+            {resultMessage && (
+                <p role="status" className="mt-2 text-xs text-[#536ce6]">
+                    {resultMessage}
+                </p>
+            )}
+
+            {isLoggedOut && (
                 <p className="mt-2 text-xs text-[#9ca2ad]">
                     로그인 후 평점을 남길 수 있어요.
                 </p>

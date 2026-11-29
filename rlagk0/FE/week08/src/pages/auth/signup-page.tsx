@@ -274,6 +274,12 @@ export function SignupPage() {
                     {signupMutation.isPending ? "가입 중" : "가입하기"}
                 </button>
 
+                {signupMutation.isError && (
+                    <p role="alert" className="-mt-3 text-xs text-red-600">
+                        회원가입에 실패했어요. 다시 시도해 주세요.
+                    </p>
+                )}
+
                 <p className="text-center text-[13px] text-[#9ca2ad]">
                     이미 계정이 있나요?{" "}
                     <Link

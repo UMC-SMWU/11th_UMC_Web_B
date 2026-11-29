@@ -1,13 +1,27 @@
-import { Link } from "@tanstack/react-router";
-import { useMeQuery } from "@/hooks/use-me-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ME_QUERY_KEY, useMeQuery } from "@/hooks/use-me-query";
 import { useAuthStore } from "@/stores/auth-store";
 
 const headerButtonClassName =
     "grid h-12 place-items-center rounded-[9px] bg-[#536ce6] px-[21px] text-[15px] font-bold text-white no-underline";
 
+const headerOutlineButtonClassName =
+    "grid h-12 place-items-center rounded-[9px] border border-[#dfe3e9] bg-white px-[21px] text-[15px] font-bold text-[#17191f]";
+
 export function Header() {
     const accessToken = useAuthStore((state) => state.accessToken);
+    const setAccessToken = useAuthStore((state) => state.setAccessToken);
     const meQuery = useMeQuery();
+    const queryClient = useQueryClient();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        setAccessToken(null);
+        queryClient.removeQueries({ queryKey: ["favorites"] });
+        queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
+        navigate({ to: "/" });
+    };
 
     return (
         <header className="shrink-0 border-b border-[#e1e4e9] bg-white">
@@ -88,9 +102,18 @@ export function Header() {
                     ) : meQuery.isLoading ? (
                         <span className="h-12 w-[110px] animate-pulse rounded-[9px] bg-gray-200" />
                     ) : (
-                        <Link className={headerButtonClassName} to="/me">
-                            마이페이지
-                        </Link>
+                        <>
+                            <Link className={headerButtonClassName} to="/me">
+                                마이페이지
+                            </Link>
+                            <button
+                                className={headerOutlineButtonClassName}
+                                type="button"
+                                onClick={handleLogout}
+                            >
+                                로그아웃
+                            </button>
+                        </>
                     )}
                 </div>
             </div>

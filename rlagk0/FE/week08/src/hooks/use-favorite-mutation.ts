@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addFavorite } from "@/api/favorites/add-favorite";
 import type { FavoriteStatus } from "@/api/favorites/get-favorite-status";
+import type { Favorite } from "@/api/favorites/get-favorites";
 import { removeFavorite } from "@/api/favorites/remove-favorite";
 
 interface ToggleFavoriteVariables {
@@ -12,22 +13,27 @@ export function useFavoriteMutation() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ movieId, isFavorite }: ToggleFavoriteVariables) => {
-            if (isFavorite) {
-                await removeFavorite(movieId);
-            } else {
-                await addFavorite(movieId);
-            }
-        },
-        onSuccess: (_, { movieId, isFavorite }) => {
+        mutationFn: async ({ movieId, isFavorite }: ToggleFavoriteVariables) =>
+            isFavorite ? removeFavorite(movieId) : addFavorite(movieId),
+        onSuccess: (response, { movieId, isFavorite }) => {
             queryClient.setQueryData<FavoriteStatus>(
                 ["favorites", "status", movieId],
                 { isFavorite: !isFavorite },
             );
+            queryClient.setQueryData<Favorite[]>(
+                ["favorites", "list"],
+                (list) => {
+                    if (isFavorite) {
+                        return list?.filter(
+                            (favorite) => favorite.movieId !== movieId,
+                        );
+                    }
+                    return list && response.result
+                        ? [response.result, ...list]
+                        : list;
+                },
+            );
             queryClient.invalidateQueries({ queryKey: ["favorites", "list"] });
-        },
-        onError: () => {
-            alert("즐겨찾기 변경에 실패했어요. 다시 시도해 주세요.");
         },
     });
 }

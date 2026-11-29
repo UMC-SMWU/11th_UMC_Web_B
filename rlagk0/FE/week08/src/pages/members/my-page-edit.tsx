@@ -51,6 +51,14 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
         isChecking: false,
         isAvailable: false,
     });
+    const [nicknameCheckMessage, setNicknameCheckMessage] = useState<{
+        text: string;
+        isError: boolean;
+    } | null>(null);
+    const [profileImageError, setProfileImageError] = useState<string | null>(
+        null,
+    );
+    const [withdrawMessage, setWithdrawMessage] = useState<string | null>(null);
     const previewUrlRef = useRef<string | null>(null);
 
     useEffect(() => {
@@ -84,6 +92,7 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
     const handleChangeNickname = (value: string) => {
         if (nicknameCheck.isChecking) return;
         setNicknameCheck({ isChecking: false, isAvailable: false });
+        setNicknameCheckMessage(null);
         setNickname(value);
     };
 
@@ -95,14 +104,17 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
         try {
             const { available } = await checkNicknameDuplicate(trimmedNickname);
             setNicknameCheck({ isChecking: false, isAvailable: available });
-            alert(
+            setNicknameCheckMessage(
                 available
-                    ? "사용할 수 있는 닉네임이에요."
-                    : "이미 사용 중인 닉네임이에요.",
+                    ? { text: "사용할 수 있는 닉네임이에요.", isError: false }
+                    : { text: "이미 사용 중인 닉네임이에요.", isError: true },
             );
         } catch {
             setNicknameCheck({ isChecking: false, isAvailable: false });
-            alert("중복 확인에 실패했어요. 다시 시도해 주세요.");
+            setNicknameCheckMessage({
+                text: "중복 확인에 실패했어요. 다시 시도해 주세요.",
+                isError: true,
+            });
         }
     };
 
@@ -112,13 +124,16 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
         if (!file) return;
 
         if (!file.type.startsWith("image/")) {
-            alert("이미지 파일만 선택할 수 있어요.");
+            setProfileImageError("이미지 파일만 선택할 수 있어요.");
             return;
         }
         if (file.size > MAX_PROFILE_IMAGE_SIZE) {
-            alert("프로필 이미지는 최대 5MB까지 선택할 수 있어요.");
+            setProfileImageError(
+                "프로필 이미지는 최대 5MB까지 선택할 수 있어요.",
+            );
             return;
         }
+        setProfileImageError(null);
 
         if (
             profileImageUrl?.startsWith("blob:") &&
@@ -142,7 +157,6 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
         };
 
         if (!isNicknameChanged) {
-            alert("변경사항을 저장했어요.");
             saveProfileImageAndLeave();
             return;
         }
@@ -156,7 +170,7 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
     const handleWithdraw = () => {
         if (!confirm("정말 탈퇴할까요? 탈퇴 후에는 복구할 수 없어요.")) return;
 
-        alert("회원 탈퇴는 API 연동 후 사용할 수 있어요.");
+        setWithdrawMessage("회원 탈퇴는 API 연동 후 사용할 수 있어요.");
     };
 
     return (
@@ -176,13 +190,25 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
                         </p>
                     </div>
 
-                    <button
-                        className="mt-2 h-12 shrink-0 rounded-[9px] border-0 bg-[#536ce6] px-[21px] text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#a9b5f2]"
-                        type="submit"
-                        disabled={!canSave}
-                    >
-                        {updateMeMutation.isPending ? "저장 중" : "변경사항 저장"}
-                    </button>
+                    <div className="mt-2 flex shrink-0 flex-col items-end">
+                        <button
+                            className="h-12 rounded-[9px] border-0 bg-[#536ce6] px-[21px] text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#a9b5f2]"
+                            type="submit"
+                            disabled={!canSave}
+                        >
+                            {updateMeMutation.isPending
+                                ? "저장 중"
+                                : "변경사항 저장"}
+                        </button>
+                        {updateMeMutation.isError && (
+                            <p
+                                role="alert"
+                                className="mt-2 text-xs text-red-600"
+                            >
+                                내 정보 수정에 실패했어요. 다시 시도해 주세요.
+                            </p>
+                        )}
+                    </div>
                 </div>
 
                 <div className="mt-10 grid gap-10 md:grid-cols-2">
@@ -210,17 +236,28 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
                         <p className="mt-1 text-xs text-[#9ca2ad]">
                             선택 사항 · 최대 5MB
                         </p>
+                        {profileImageError && (
+                            <p
+                                role="alert"
+                                className="mt-2 text-xs text-red-600"
+                            >
+                                {profileImageError}
+                            </p>
+                        )}
                     </div>
 
                     <div className="grid content-start gap-5">
                         <AuthField
                             label="닉네임"
                             htmlFor="nickname"
-                            hasError={showNicknameError}
+                            hasError={
+                                showNicknameError ||
+                                Boolean(nicknameCheckMessage?.isError)
+                            }
                             message={
                                 showNicknameError
                                     ? "닉네임은 2~12자로 입력해 주세요."
-                                    : undefined
+                                    : nicknameCheckMessage?.text
                             }
                         >
                             <input
@@ -272,6 +309,14 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
                             탈퇴하면 작성한 평점, 후기와 즐겨찾기가 모두
                             삭제되며 복구할 수 없습니다.
                         </p>
+                        {withdrawMessage && (
+                            <p
+                                role="status"
+                                className="mt-2 text-xs font-bold text-[#c23b3b]"
+                            >
+                                {withdrawMessage}
+                            </p>
+                        )}
                     </div>
                     <button
                         className="h-10 shrink-0 rounded-lg border border-[#d14343] bg-white px-4 text-sm font-bold text-[#c23b3b]"

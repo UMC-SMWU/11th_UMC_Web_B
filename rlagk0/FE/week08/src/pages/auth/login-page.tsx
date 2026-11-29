@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { Link } from "@tanstack/react-router";
+import { isHTTPError } from "ky";
 import {
     AuthField,
     authInputClassName,
@@ -29,6 +30,13 @@ export function LoginPage() {
 
     // 이메일 형식이 맞고 비밀번호를 입력해야 로그인 버튼 활성화
     const canSubmit = isEmailValid && isPasswordFilled;
+
+    const loginErrorMessage = !loginMutation.isError
+        ? null
+        : isHTTPError(loginMutation.error) &&
+            loginMutation.error.response.status === 401
+          ? "이메일 또는 비밀번호를 확인해 주세요."
+          : "로그인에 실패했어요. 다시 시도해 주세요.";
 
     const handleChangeField = (key: LoginFormKey, value: string) => {
         setForm((prev) => ({ ...prev, [key]: value }));
@@ -104,6 +112,12 @@ export function LoginPage() {
                 >
                     {loginMutation.isPending ? "로그인 중" : "로그인"}
                 </button>
+
+                {loginErrorMessage && (
+                    <p role="alert" className="-mt-3 text-xs text-red-600">
+                        {loginErrorMessage}
+                    </p>
+                )}
 
                 <p className="text-center text-[13px] text-[#9ca2ad]">
                     처음이신가요?{" "}

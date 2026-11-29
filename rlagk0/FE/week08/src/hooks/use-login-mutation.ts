@@ -14,12 +14,8 @@ export function useLoginMutation() {
         onSuccess: (response) => {
             setAccessToken(response.result.accessToken);
             queryClient.removeQueries({ queryKey: ["favorites"] });
-            alert("로그인에 성공했어요.");
             queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
             navigate({ to: "/" });
-        },
-        onError: () => {
-            alert("로그인에 실패했어요. 다시 시도해 주세요.");
         },
     });
 }
