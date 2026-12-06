@@ -154,6 +154,13 @@ function MyPageEditForm({ me }: { me: MemberInfo }) {
         if (!canSave) return;
 
         const saveProfileImageAndLeave = () => {
+            // 이미 저장돼 있던 blob 이미지를 새 이미지로 바꾸면, 이전 blob은 더 이상 쓰지 않으므로 해제해요.
+            if (
+                savedProfileImageUrl?.startsWith("blob:") &&
+                savedProfileImageUrl !== profileImageUrl
+            ) {
+                URL.revokeObjectURL(savedProfileImageUrl);
+            }
             setSavedProfileImageUrl(profileImageUrl);
             router.push("/me");
         };

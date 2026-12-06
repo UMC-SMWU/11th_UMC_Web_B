@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
@@ -115,10 +116,12 @@ function SearchResultItem({ movie }: { movie: TmdbMovieListItem }) {
         <li className="grid min-h-[205px] grid-cols-[108px_1fr] gap-4 border-b border-[#dfe3e9] py-5">
             <Link href={`/movies/${movie.id}`}>
                 {posterUrl ? (
-                    <img
+                    <Image
                         className="h-[165px] w-[108px] rounded-lg object-cover"
                         src={posterUrl}
                         alt={`${movie.title} 포스터`}
+                        width={108}
+                        height={165}
                     />
                 ) : (
                     <div className="grid h-[165px] w-[108px] place-items-center rounded-lg bg-[#e5e7eb] text-xs font-semibold text-[#9ca2ad]">

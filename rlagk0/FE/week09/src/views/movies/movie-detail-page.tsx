@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Fragment, useState } from "react";
@@ -72,11 +73,14 @@ export function MovieDetailPage() {
         <main className="flex-1 bg-[#f6f7f9]">
             <section className="relative h-[310px] overflow-hidden bg-[#9ca2ad] text-white">
                 {backdropUrl ? (
-                    <img
-                        className="absolute inset-0 h-full w-full object-cover"
+                    <Image
+                        className="object-cover"
                         src={backdropUrl}
                         alt=""
                         aria-hidden="true"
+                        fill
+                        priority
+                        sizes="100vw"
                     />
                 ) : (
                     <div
@@ -122,10 +126,13 @@ export function MovieDetailPage() {
             <section className="mx-auto grid w-[calc(100%-48px)] max-w-[1120px] gap-8 py-6 md:grid-cols-[1fr_310px]">
                 <div className="grid gap-6 md:grid-cols-[172px_1fr]">
                     {posterUrl ? (
-                        <img
+                        <Image
                             className="h-[246px] w-[172px] rounded-[9px] object-cover shadow-lg"
                             src={posterUrl}
                             alt={`${movie.title} 포스터`}
+                            width={172}
+                            height={246}
+                            priority
                         />
                     ) : (
                         <div className="grid h-[246px] w-[172px] place-items-center rounded-[9px] bg-[#e5e7eb] text-xs font-semibold text-[#9ca2ad]">
@@ -183,7 +190,6 @@ function MyRatingSection({ movieId }: { movieId: number }) {
 
     const myRatingQuery = useQuery({
         ...ratingQueries.byMember(memberId),
-        enabled: memberId !== null,
         select: (ratings) =>
             ratings.find((rating) => rating.movieId === movieId) ?? null,
     });

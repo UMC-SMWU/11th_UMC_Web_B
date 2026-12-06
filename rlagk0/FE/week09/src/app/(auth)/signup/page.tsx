@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GuestOnly } from "@/components/auth/guest-only";
 import { SignupPage } from "@/views/auth/signup-page";
 
 export const metadata: Metadata = {
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default function SignupRoute() {
-    return <SignupPage />;
+    return (
+        <GuestOnly>
+            <SignupPage />
+        </GuestOnly>
+    );
 }

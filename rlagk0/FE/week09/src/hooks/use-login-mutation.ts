@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { login } from "@/api/auth/login";
 import { useAuthStore } from "@/stores/auth-store";
+import { favoriteQueries } from "@/queries/favorite-queries";
 import { ME_QUERY_KEY } from "./use-me-query";
 
 export function useLoginMutation() {
@@ -13,7 +14,7 @@ export function useLoginMutation() {
         mutationFn: login,
         onSuccess: (response) => {
             setAccessToken(response.result.accessToken);
-            queryClient.removeQueries({ queryKey: ["favorites"] });
+            queryClient.removeQueries({ queryKey: favoriteQueries.all() });
             queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
             router.push("/");
         },

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { getFavoriteStatus } from "@/api/favorites/get-favorite-status";
-import { getFavorites, type Favorite } from "@/api/favorites/get-favorites";
+import type { Favorite } from "@/api/favorites/get-favorites";
+import { favoriteQueries } from "@/queries/favorite-queries";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function useFavoritesQuery<TData = Favorite[]>(
@@ -10,8 +10,7 @@ export function useFavoritesQuery<TData = Favorite[]>(
     const accessToken = useAuthStore((state) => state.accessToken);
 
     return useQuery({
-        queryKey: ["favorites", "list"],
-        queryFn: getFavorites,
+        ...favoriteQueries.list(),
         select,
         enabled: Boolean(accessToken) && enabled,
     });
@@ -21,8 +20,7 @@ export function useFavoriteStatusQuery(movieId: number, enabled = true) {
     const accessToken = useAuthStore((state) => state.accessToken);
 
     return useQuery({
-        queryKey: ["favorites", "status", movieId],
-        queryFn: () => getFavoriteStatus(movieId),
+        ...favoriteQueries.status(movieId),
         enabled: Boolean(accessToken) && enabled,
     });
 }

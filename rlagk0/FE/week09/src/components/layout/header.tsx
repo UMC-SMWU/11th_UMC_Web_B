@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ME_QUERY_KEY, useMeQuery } from "@/hooks/use-me-query";
+import { favoriteQueries } from "@/queries/favorite-queries";
 import { useAuthStore } from "@/stores/auth-store";
 import { cn } from "@/utils/cn";
 
@@ -108,7 +109,7 @@ function HeaderAuthButtons() {
 
     const handleLogout = () => {
         logout();
-        queryClient.removeQueries({ queryKey: ["favorites"] });
+        queryClient.removeQueries({ queryKey: favoriteQueries.all() });
         queryClient.removeQueries({ queryKey: ME_QUERY_KEY });
         router.push("/");
     };
