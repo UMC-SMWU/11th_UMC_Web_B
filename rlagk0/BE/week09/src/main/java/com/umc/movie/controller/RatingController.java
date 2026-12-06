@@ -8,6 +8,8 @@ import com.umc.movie.dto.RatingResponse;
 import com.umc.movie.dto.UpdateRatingRequest;
 import com.umc.movie.service.RatingService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,11 +49,36 @@ public class RatingController {
     @Operation(summary = "평점 등록", description = "토큰의 주인인 회원이 영화에 평점을 남깁니다. 영화 한 편에 한 번만 등록할 수 있습니다.")
     @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH)
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "등록 성공"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "201", description = "등록 성공",
+                    content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
+                            {
+                              "isSuccess": true,
+                              "code": "COMMON201",
+                              "message": "평점을 등록했습니다.",
+                              "result": {
+                                "ratingId": 1,
+                                "movieId": 550,
+                                "score": 5,
+                                "comment": "재밌어요",
+                                "createdAt": "2026-09-13T21:00:00",
+                                "updatedAt": "2026-09-13T21:00:00"
+                              }
+                            }
+                            """))),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "COMMON4001: 별점 범위(1~5), 후기 길이(500자) 등 형식 오류"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "AUTH401_2: 토큰 없음 / AUTH401_3: 유효하지 않은 토큰 / AUTH401_4: 만료된 토큰"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "MEMBER404_1: 회원 없음"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "RATING409_1: 이미 평점을 남긴 영화")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "409", description = "RATING409_1: 이미 평점을 남긴 영화",
+                    content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
+                            {
+                              "isSuccess": false,
+                              "code": "RATING409_1",
+                              "message": "이미 이 영화에 평점을 남기셨습니다.",
+                              "result": null
+                            }
+                            """)))
     })
     @PostMapping("/ratings")
     public ResponseEntity<ApiResponse<RatingResponse>> create(
@@ -70,7 +97,23 @@ public class RatingController {
     )
     @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH)
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "수정 성공"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200", description = "수정 성공",
+                    content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
+                            {
+                              "isSuccess": true,
+                              "code": "COMMON200",
+                              "message": "평점을 수정했습니다.",
+                              "result": {
+                                "ratingId": 1,
+                                "movieId": 550,
+                                "score": 4,
+                                "comment": "다시 보니 조금 아쉬워요",
+                                "createdAt": "2026-09-13T21:00:00",
+                                "updatedAt": "2026-09-14T10:30:00"
+                              }
+                            }
+                            """))),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "COMMON4001: 별점 범위, 후기 길이 등 형식 오류"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "AUTH401_2: 토큰 없음 / AUTH401_3: 유효하지 않은 토큰 / AUTH401_4: 만료된 토큰"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "RATING403_1: 다른 회원의 평점"),

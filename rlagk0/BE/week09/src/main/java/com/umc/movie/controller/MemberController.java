@@ -11,6 +11,8 @@ import com.umc.movie.dto.NicknameCheckResponse;
 import com.umc.movie.dto.SignUpRequest;
 import com.umc.movie.service.MemberService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,12 +37,26 @@ public class MemberController {
     private final MemberService memberService;
 
     @Operation(summary = "닉네임 중복 확인", description = "닉네임을 사용할 수 있는지 확인합니다. 공개 API입니다.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200", description = "확인 성공 (사용 가능하면 true, 이미 사용 중이면 false)",
+                    content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
+                            { "available": true }
+                            """)))
+    })
     @GetMapping("/nickname/{nickname}")
     public NicknameCheckResponse checkNickname(@PathVariable("nickname") String nickname) {
         return memberService.checkNickname(nickname);
     }
 
     @Operation(summary = "이메일 중복 확인", description = "이메일을 사용할 수 있는지 확인합니다. 공개 API입니다.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200", description = "확인 성공 (사용 가능하면 true, 이미 사용 중이면 false)",
+                    content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
+                            { "available": true }
+                            """)))
+    })
     @GetMapping("/email/{email}")
     public EmailCheckResponse checkEmail(@PathVariable("email") String email) {
         return memberService.checkEmail(email);

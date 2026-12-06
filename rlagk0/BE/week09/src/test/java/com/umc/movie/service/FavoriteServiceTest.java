@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 
 import java.util.Optional;
 
@@ -67,8 +68,10 @@ class FavoriteServiceTest {
 
         // when & then
         assertThatThrownBy(() -> favoriteService.create(1L, new CreateFavoriteRequest(550L)))
-                .isInstanceOf(ApiException.class)
-                .hasMessage("이미 이 영화를 즐겨찾기하셨습니다.");
+                .isInstanceOfSatisfying(ApiException.class, exception -> {
+                    assertThat(exception.getStatus()).isEqualTo(HttpStatus.CONFLICT);
+                    assertThat(exception.getCode()).isEqualTo("FAVORITE409_1");
+                });
 
         verify(favoriteRepository, never()).save(any(Favorite.class));
     }
